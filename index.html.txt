@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sora Anime & Manga - Yetkili Başvurusu</title>
+    <style>
+        :root {
+            --primary: #a29bfe;
+            --accent: #6c5ce7;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.2);
+            --text: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+            color: var(--text);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Uzay Arka Planı (Canvas için) */
+        #space-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* Navbar */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            position: relative;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--primary);
+            text-shadow: 0 0 10px var(--accent);
+        }
+
+        .admin-btn {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .admin-btn:hover {
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        /* Ana Konteyner */
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 85vh;
+            padding: 20px;
+            position: relative;
+            z-index: 5;
+        }
+
+        /* Form Kartı */
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--primary);
+            font-size: 1.8rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #dfe6e9;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: #fff;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(108, 92, 231, 0.3);
+        }
+
+        button.submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(45deg, var(--accent), var(--primary));
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        button.submit-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px var(--accent);
+        }
+
+        /* Gizli Bölümler */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Admin Paneli Stilleri */
+        .admin-panel {
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        .application-item {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid var(--border);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 8px;
+            background: var(--accent);
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+        }
+
+        /* Mobil Uyum */
+        @media (max-width: 600px) {
+            .card {
+                padding: 25px;
+            }
+            h2 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="space-canvas"></canvas>
+
+    <nav>
+        <div class="logo">SORA</div>
+        <button class="admin-btn" onclick="toggleAdminLogin()">Yetkili Girişi</button>
+    </nav>
+
+    <div class="container">
+        
+        <div class="card" id="application-form">
+            <h2>Yetkili Başvurusu</h2>
+            <form onsubmit="submitForm(event)">
+                <div class="form-group">
+                    <label>Discord Kullanıcı Adınız</label>
+                    <input type="text" id="discord_user" placeholder="örnek: otakiy#1234" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Ne yetkilisi olmak istersiniz?</label>
+                    <select id="role" required>
+                        <option value="" disabled selected>Seçiniz</option>
+                        <option value="Moderator">Moderator</option>
+                        <option value="Chat Sorumlusu">Chat Sorumlusu</option>
+                        <option value="Etkinlik Sorumlusu">Etkinlik Sorumlusu</option>
+                        <option value="Kayıt Sorumlusu">Kayıt Sorumlusu</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Sohbette ne kadar aktif olabilirsiniz? (Saat/Gün)</label>
+                    <input type="number" id="chat_active" min="0" max="24" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Sesli sohbette kaç saat aktif olabilirsiniz?</label>
+                    <input type="number" id="voice_active" min="0" max="24" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Yazılı sohbette kaç saat aktif olabilirsiniz?</label>
+                    <input type="number" id="text_active" min="0" max="24" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Daha önce nerede yetkili oldunuz?</label>
+                    <textarea id="experience" rows="3" placeholder="Tecrübelerinizi yazın..." required></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">Başvuruyu Gönder</button>
+            </form>
+        </div>
+
+        <div class="card hidden" id="admin-login">
+            <h2>Yetkili Girişi</h2>
+            <div class="form-group">
+                <label>Kullanıcı Adı</label>
+                <input type="text" id="admin_user">
+            </div>
+            <div class="form-group">
+                <label>Şifre</label>
+                <input type="password" id="admin_pass">
+            </div>
+            <button onclick="checkLogin()" class="submit-btn">Giriş Yap</button>
+            <p style="text-align: center; margin-top: 15px; cursor: pointer; color: #aaa;" onclick="showHome()">← Geri Dön</p>
+        </div>
+
+        <div class="card admin-panel hidden" id="admin-dashboard">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h2>Gelen Başvurular</h2>
+                <button onclick="logout()" style="background:red; border:none; color:white; padding:5px 10px; border-radius:5px; cursor:pointer;">Çıkış</button>
+            </div>
+            <div id="applications-list">
+                <p style="text-align:center; color:#aaa;">Henüz başvuru yok.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. UZAY EFEKTİ (CANVAS) ---
+        const canvas = document.getElementById('space-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let stars = [];
+
+        function initCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            stars = [];
+            for(let i = 0; i < 150; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    size: Math.random() * 2,
+                    speed: Math.random() * 0.5 + 0.1
+                });
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = "white";
+            stars.forEach(star => {
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
+                star.y -= star.speed; 
+                if(star.y < 0) star.y = height;
+            });
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', initCanvas);
+        initCanvas();
+        animate();
+
+        // --- 2. SAYFA YÖNETİMİ ---
+        const formView = document.getElementById('application-form');
+        const loginView = document.getElementById('admin-login');
+        const dashboardView = document.getElementById('admin-dashboard');
+
+        function toggleAdminLogin() {
+            formView.classList.add('hidden');
+            dashboardView.classList.add('hidden');
+            loginView.classList.remove('hidden');
+        }
+
+        function showHome() {
+            loginView.classList.add('hidden');
+            dashboardView.classList.add('hidden');
+            formView.classList.remove('hidden');
+        }
+
+        // --- 3. FORM GÖNDERME SİMÜLASYONU ---
+        function submitForm(e) {
+            e.preventDefault();
+            
+            const appData = {
+                discord: document.getElementById('discord_user').value,
+                role: document.getElementById('role').value,
+                chat: document.getElementById('chat_active').value,
+                voice: document.getElementById('voice_active').value,
+                text: document.getElementById('text_active').value,
+                exp: document.getElementById('experience').value,
+                date: new Date().toLocaleString()
+            };
+
+            // LocalStorage'a kaydet (Veritabanı simülasyonu)
+            let apps = JSON.parse(localStorage.getItem('sora_apps') || "[]");
+            apps.push(appData);
+            localStorage.setItem('sora_apps', JSON.stringify(apps));
+
+            alert("Başvurunuz başarıyla alındı! Yönetim ekibi inceleyecektir.");
+            e.target.reset();
+        }
+
+        // --- 4. GİRİŞ VE PANEL SİSTEMİ ---
+        function checkLogin() {
+            const u = document.getElementById('admin_user').value;
+            const p = document.getElementById('admin_pass').value;
+
+            if (u === "otakiy" && p === "151515") {
+                loginView.classList.add('hidden');
+                dashboardView.classList.remove('hidden');
+                loadApplications();
+            } else {
+                alert("Hatalı kullanıcı adı veya şifre!");
+            }
+        }
+
+        function loadApplications() {
+            const list = document.getElementById('applications-list');
+            let apps = JSON.parse(localStorage.getItem('sora_apps') || "[]");
+
+            if(apps.length === 0) {
+                list.innerHTML = '<p style="text-align:center; color:#aaa;">Henüz başvuru yok.</p>';
+                return;
+            }
+
+            let html = '';
+            // En son başvuruyu en üstte göster
+            apps.reverse().forEach((app, index) => {
+                html += `
+                <div class="application-item">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                        <span style="color:var(--primary); font-weight:bold;">${app.discord}</span>
+                        <span style="font-size:0.8rem; color:#aaa;">${app.date}</span>
+                    </div>
+                    <span class="tag">${app.role}</span>
+                    <hr style="border:0; border-top:1px solid rgba(255,255,255,0.1); margin:10px 0;">
+                    <p style="font-size:0.9rem;"><strong>Ses Aktiflik:</strong> ${app.voice} saat</p>
+                    <p style="font-size:0.9rem;"><strong>Yazı Aktiflik:</strong> ${app.text} saat</p>
+                    <p style="font-size:0.9rem; margin-top:5px;"><strong>Tecrübe:</strong> ${app.exp}</p>
+                    <button onclick="deleteApp(${index})" style="margin-top:10px; background:#e74c3c; border:none; color:white; padding:5px 10px; border-radius:4px; cursor:pointer; font-size:0.8rem;">Sil</button>
+                </div>
+                `;
+            });
+            list.innerHTML = html;
+        }
+
+        function deleteApp(index) {
+            let apps = JSON.parse(localStorage.getItem('sora_apps') || "[]");
+            // Ters çevrilmiş listeyi kullandığımız için indexi düzeltiyoruz
+            // Ancak basitlik olsun diye arrayi tekrar çekip reverse etmeden silelim:
+            // Gerçek indexi bulmak karmaşık olabilir, bu yüzden basit yöntem:
+            apps.reverse(); // Önce ters çevir (görüntüdeki sıraya getir)
+            apps.splice(index, 1); // Sil
+            apps.reverse(); // Geri çevir (orijinal sıraya)
+            localStorage.setItem('sora_apps', JSON.stringify(apps));
+            loadApplications();
+        }
+
+        function logout() {
+            document.getElementById('admin_user').value = "";
+            document.getElementById('admin_pass').value = "";
+            showHome();
+        }
+    </script>
+</body>
+</html>
